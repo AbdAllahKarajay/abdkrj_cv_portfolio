@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abd Allah Karajay - CV</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Open+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: #1a1a1a;
+            line-height: 1.6;
+            background: #e5e5e5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header Section */
+        .header {
+            background: #2c2c2c;
+            color: white;
+            padding: 40px 50px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .profile-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #3a3a3a;
+            object-fit: cover;
+            
+            flex-shrink: 0;
+        }
+
+        .header-content h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .header-content .subtitle {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #e0e0e0;
+        }
+
+        .header-content .contact-header {
+            font-size: 14px;
+            color: #b0b0b0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header-content .contact-header span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Main Content Layout */
+        .main-content {
+            display: flex;
+        }
+
+        /* Left Column */
+        .left-column {
+            width: 28%;
+            background: #f5f5f5;
+            padding: 40px 30px;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2563eb;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #2563eb;
+            display: inline-block;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .contact-item .icon {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .contact-item a {
+            color: #333;
+            text-decoration: none;
+        }
+
+        .contact-item a:hover {
+            color: #2563eb;
+        }
+
+        .skills-group {
+            margin-bottom: 20px;
+        }
+
+        .skills-group-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .skills-list {
+            list-style: none;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .skills-list li {
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .skills-list li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        /* Right Column */
+        .right-column {
+            width: 72%;
+            padding: 40px 50px;
+            background: white;
+        }
+
+        .right-column .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-text {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .experience-item, .education-item {
+            margin-bottom: 30px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .experience-item:last-child, .education-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .job-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .job-company {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .job-period {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 12px;
+            font-style: italic;
+        }
+
+        .job-description {
+            list-style: none;
+            font-size: 13px;
+            color: #444;
+            line-height: 1.7;
+        }
+
+        .job-description li {
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .job-description li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #2563eb;
+            font-size: 12px;
+        }
+
+        .education-degree {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .education-period {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .education-project {
+            font-size: 13px;
+            color: #444;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .education-project::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #2563eb;
+            font-size: 12px;
+        }
+
+        .other-experience {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 1px solid #e5e5e5;
+        }
+
+        .other-experience .job-title {
+            font-size: 14px;
+        }
+
+        .other-experience .job-description {
+            font-size: 12px;
+        }
+
+        /* SVG Icons */
+        .icon-phone {
+            fill: #2563eb;
+        }
+
+        .icon-email {
+            fill: #2563eb;
+        }
+
+        .icon-location {
+            fill: #2563eb;
+        }
+
+        .icon-linkedin {
+            fill: #2563eb;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <img src="../personal.png" alt="Profile" class="profile-image">
+            <div class="header-content">
+                <h1>Abd Allah Karajay</h1>
+                <div class="subtitle">Freelance Full-Stack & Mobile Software Engineer</div>
+                <!-- <div class="contact-header">
+                    <span>
+                        <svg class="icon-location" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        Damascus, Syria
+                    </span>
+                    <span>
+                        <svg class="icon-phone" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                        </svg>
+                        +963-962107226
+                    </span>
+                    <span>
+                        <svg class="icon-email" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                        abdallahkrj@gmail.com
+                    </span>
+                    <span>
+                        <svg class="icon-linkedin" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                        <a href="https://www.linkedin.com/in/abd-allah-karajay-b4237a216" target="_blank">LinkedIn</a>
+                    </span>
+                </div> -->
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column -->
+            <div class="left-column">
+                <!-- Contact Section -->
+                <div class="section">
+                    <div class="section-title">Contact</div>
+                    <div class="contact-item">
+                        <svg class="icon-location" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                        <span>Damascus, Syria</span>
+                    </div>
+                    <div class="contact-item">
+                        <svg class="icon-phone" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                        </svg>
+                        <span>+963-962107226</span>
+                    </div>
+                    <div class="contact-item">
+                        <svg class="icon-email" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                        </svg>
+                        <a href="mailto:abdallahkrj@gmail.com">abdallahkrj@gmail.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <svg class="icon-linkedin" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                        <a href="https://www.linkedin.com/in/abd-allah-karajay-b4237a216" target="_blank">LinkedIn Profile</a>
+                    </div>
+                </div>
+
+                <!-- Skills Section -->
+                <div class="section">
+                    <div class="section-title">Core Skills</div>
+                    
+                    <div class="skills-group">
+                        <div class="skills-group-title">Languages & Frameworks</div>
+                        <ul class="skills-list">
+                            <li>Dart (Flutter)</li>
+                            <li>PHP (Laravel)</li>
+                            <li>Java (Spring Boot)</li>
+                            <li>Python (Django)</li>
+                            <li>JavaScript/TypeScript (Next.js)</li>
+                        </ul>
+                    </div>
+
+                    <div class="skills-group">
+                        <div class="skills-group-title">Mobile & Front-End</div>
+                        <ul class="skills-list">
+                            <li>Flutter (Android, iOS, Web)</li>
+                            <li>Flutter Web</li>
+                            <li>React/Next.js</li>
+                            <li>Tailwind CSS</li>
+                        </ul>
+                    </div>
+
+                    <div class="skills-group">
+                        <div class="skills-group-title">Back-End & APIs</div>
+                        <ul class="skills-list">
+                            <li>Laravel (REST APIs, Sanctum)</li>
+                            <li>Spring Boot (microservices, REST)</li>
+                            <li>Django + PostgreSQL</li>
+                            <li>Supabase</li>
+                        </ul>
+                    </div>
+
+                    <div class="skills-group">
+                        <div class="skills-group-title">Databases</div>
+                        <ul class="skills-list">
+                            <li>PostgreSQL</li>
+                            <li>MySQL</li>
+                        </ul>
+                    </div>
+
+                    <div class="skills-group">
+                        <div class="skills-group-title">DevOps</div>
+                        <ul class="skills-list">
+                            <li>Docker, Docker Compose</li>
+                            <li>GitLab CI/CD</li>
+                            <li>AWS App Runner + ECR</li>
+                            <li>VPS + Nginx</li>
+                            <li>Domain & SSL configuration</li>
+                        </ul>
+                    </div>
+
+                    <div class="skills-group">
+                        <div class="skills-group-title">App Store Management</div>
+                        <ul class="skills-list">
+                            <li>Google Play Console</li>
+                            <li>Apple App Store</li>
+                            <li>Builds, listings, screenshots, releases</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Profile Section -->
+                <div class="section">
+                    <div class="section-title">Profile</div>
+                    <div class="profile-text">
+                        Freelance full-stack engineer and co-founder of TechSauce, delivering custom systems for clients across education, e‑commerce, logistics, real estate and manufacturing. I take projects from idea to production: gathering requirements, designing architecture, leading small teams, implementing mobile & web apps, building back-ends, setting up CI/CD and deploying to AWS / VPS and app stores. Experienced in client communication, planning and delivering projects on schedule.
+                    </div>
+                </div>
+
+                <!-- Experience Section -->
+                <div class="section">
+                    <div class="section-title">Experience</div>
+                    
+                    <div class="experience-item">
+                        <div class="job-title">Co-Founder & Software Engineer – TechSauce (Side Business)</div>
+                        <div class="job-period">Aug 2023 – Present</div>
+                        <ul class="job-description">
+                            <li>Built custom systems for clients across multiple domains. Designed back-end architectures, led small dev teams, implemented Flutter apps and Laravel/Django back-ends, managed CI/CD pipelines and deployments to cloud servers and app stores.</li>
+                            <li>Key projects:
+                                <ul style="margin-top: 8px; padding-left: 20px;">
+                                    <li style="margin-bottom: 4px;">Focus – University Quiz App (iOS): Delivered a quiz platform with QR‑code–based subscriptions using Flutter, Laravel & Filament. Led a team, defined architecture, implemented subscription and quiz flows and deployed to the Apple App Store.</li>
+                                    <li style="margin-bottom: 4px;">Property Rental System: Built renter and landlord apps and admin panel using Flutter & Laravel. Added dynamic property categories with custom fields and reservation flows.</li>
+                                    <li style="margin-bottom: 4px;">Klusbedrijf – Trello‑style Task Management (iOS + Web): Developed real‑time project, board and task system using Flutter (mobile & web) and Supabase. Implemented user invitations and managed App Store releases.</li>
+                                    <li style="margin-bottom: 4px;">Tickt – Transportation Management: Designed and delivered logistics system for routes, drivers, vehicles and orders using Flutter & Laravel.</li>
+                                    <li style="margin-bottom: 4px;">Printing Factory System: Spearheaded Django + PostgreSQL backend for order workflows, integrated with Flutter front-ends; significantly reduced manual processes.</li>
+                                    <li>Other: JobZain (job search app) and education control panels (Hadara & Noreah).</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="job-title">Software Consultant & Engineer – Savy Market</div>
+                        <div class="job-period">Jul 2025 – Present</div>
+                        <ul class="job-description">
+                            <li>Maintain and extend a multi‑app grocery system (customer & merchant apps) originally built at Si Leaders. Manage Spring Boot + PostgreSQL backend, Docker and CI/CD pipelines and app store releases. System supports ~12 active stores and processes 2–4 orders/day in Damascus.</li>
+                        </ul>
+                    </div>
+
+                    <div class="experience-item">
+                        <div class="job-title">Software Engineer – Si Leaders</div>
+                        <div class="job-period">Nov 2023 – Jul 2025</div>
+                        <ul class="job-description">
+                            <li>Core engineer on Savy Market from inception. Built customer and merchant apps in Flutter, helped design Spring Boot backend and PostgreSQL schema for products, orders and invoices, and supported deployment and initial app store releases.</li>
+                        </ul>
+                    </div>
+
+                    <div class="other-experience">
+                        <div class="experience-item">
+                            <div class="job-title">Software Engineer – WCare</div>
+                            <div class="job-period">Jun 2023 – Nov 2024</div>
+                            <ul class="job-description">
+                                <li>Developed features and screens in Flutter apps integrated with Spring Boot back‑ends. Worked closely with back‑end team on API contracts and troubleshooting.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education Section -->
+                <div class="section">
+                    <div class="section-title">Education</div>
+                    <div class="education-item">
+                        <div class="education-degree">Bachelor of Information Technology – Damascus University</div>
+                        <div class="education-period">2021 – 2026 (expected), Damascus, Syria</div>
+                        <div class="education-project">Academic project: Cleaning Services Booking App – built Flutter client and Laravel/Filament back‑end with booking flows, authentication and admin panel.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
