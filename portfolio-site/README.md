@@ -13,16 +13,17 @@ Open http://localhost:8080. No npm installation, build step, backend or database
 
 ## Edit
 
-- dist/index.html: main page content and layout
-- dist/resume.html: résumé
-- dist/app.js: interactions and case-study content
-- dist/style.css: base styles
-- dist/visual-refinement.css: device mockups and project layouts
-- dist/spatial-art.css: CSS 3D hero and illustration materials
-- dist/blueprint-scenes.js and .css: scroll illustrations
-- dist/assets/: project screenshots and local runtime assets
+Design rules: DESIGN.md (the "Ablaq" identity: limestone, basalt, copper; Fraunces, Inter, JetBrains Mono).
 
-CSS files load in the order declared in index.html; later files override earlier styles. The hero uses CSS 3D geometry. The request demo is browser-local and clears on reload.
+- dist/index.html: page content and layout (split layout: text left, 3D stage right)
+- dist/site.css: all styles; tokens in :root match DESIGN.md
+- dist/stack3d.js: the Three.js stack (four layers: App, API, Data, Release), its poses per section, materials and lighting
+- dist/page.js: request demo, case studies (content lives here), copy-email
+- dist/resume.html: résumé (self-contained)
+- dist/vendor/: Three.js 0.170 and RoomEnvironment, self-hosted; dist/fonts/: self-hosted fonts with their OFL licences
+- dist/assets/: project screenshots
+
+After any change to site.css, page.js or stack3d.js, run `python3 stamp.py` so browsers load the new version (the server caches CSS/JS for a day).
 
 ## Deploy on your existing Nginx VPS
 

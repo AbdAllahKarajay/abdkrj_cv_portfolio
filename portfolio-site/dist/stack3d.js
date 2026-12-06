@@ -596,9 +596,9 @@ phoneQ.addEventListener('change', () => { dprCap = phoneQ.matches ? 1 : Math.min
 new ResizeObserver(() => measure()).observe(document.querySelector('main'));
 await Promise.race([document.fonts?.ready, new Promise(r => setTimeout(r, 1200))]);
 resize();
-loadShot('savy', '../assets/savy-home.jpg');
-loadShot('focus', '../assets/focus-question.webp');
-loadShot('tickt', '../assets/tickt-home-dark.jpg');
+loadShot('savy', 'assets/savy-home.jpg');
+loadShot('focus', 'assets/focus-question.webp');
+loadShot('tickt', 'assets/tickt-home-dark.jpg');
 renderer.compile(scene, camera);
 // Upload every drawn texture now, so no screen stalls the first time it appears.
 [shots.blank, shots.klus, ...slabs.map(m => m.userData.top.map)].forEach(t => renderer.initTexture(t));
