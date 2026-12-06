@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101110">
+<title>Abd Allah Karajay | From idea to reality</title>
+<meta name="description" content="Software engineer in Damascus. Flutter applications, backend systems, and the engineering that connects an idea to a working product.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="next.css">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<script>
+/* Decide at once whether this browser can draw the 3D stack; without WebGL the page stays a plain page with a picture. */
+(function(){var d=document.documentElement,ok=false;try{var c=document.createElement('canvas');ok=!!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){}
+d.classList.add(ok?'webgl':'no-webgl');
+if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d'))d.classList.add('no-webgl','late')},6000)}})();
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="module" src="stack3d.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Abd Allah Karajay, home">a<span>k</span><i></i></a>
+  <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#about">About</a><a href="../resume">Résumé</a></nav>
+  <a class="nav-cta" href="#contact">Let’s talk</a>
+</header>
+
+<!-- The stage: one fixed 3D scene behind the right half (top band on phones). -->
+<div class="stage" aria-hidden="true">
+  <canvas id="stack"></canvas>
+  <img class="poster" src="../assets/hero-sculpture.webp" alt="">
+  <div class="loader" id="loader">
+    <svg viewBox="0 0 200 160" class="loader-art"><g fill="none" stroke="currentColor" stroke-width="1.2">
+      <path d="M100 18 172 46 100 74 28 46Z"/><path d="M28 46v8l72 28 72-28v-8"/>
+      <path d="M28 70v8l72 28 72-28v-8"/><path d="M28 94v8l72 28 72-28v-8"/><path d="M28 118v8l72 28 72-28v-8"/></g></svg>
+    <p id="loaderText">Loading the system</p><span class="bar"><i></i></span>
+  </div>
+  <p class="stage-label" id="stageLabel">App · API · Data · Release</p>
+</div>
+
+<main id="main">
+  <section class="sec hero" id="top" data-st="hero">
+    <div class="copy">
+      <p class="identity">ABD ALLAH KARAJAY <span>/ SOFTWARE ENGINEER</span></p>
+      <h1>From idea<br>to <em>reality.</em></h1>
+      <p class="lead">I build Flutter applications and backend systems, from the first requirements to release and maintenance.</p>
+      <div class="hero-actions"><a class="btn" href="#work">See selected work</a><a class="btn ghost" href="#contact">Let’s talk</a></div>
+      <p class="hint desk-only">Scroll: the system comes apart one layer at a time.</p>
+    </div>
+  </section>
+
+  <section class="sec step" data-st="require">
+    <div class="copy card">
+      <p class="kicker">01 · Requirements</p>
+      <h2>Start with the work people need to do.</h2>
+      <p>I turn conversations with clients and stakeholders into workflows, requirements, and clear rules for the product.</p>
+      <p class="evidence">For a printing factory, that meant mapping orders, production stages, and department responsibilities.</p>
+    </div>
+  </section>
+
+  <section class="sec step" data-st="structure">
+    <div class="copy card">
+      <p class="kicker">02 · Structure</p>
+      <h2>Give each part a clear responsibility.</h2>
+      <p>I map the data, access rules, and connections between the app and its backend before splitting the work into features.</p>
+      <p class="evidence">The stack is a generic system, not a client’s internal architecture.</p>
+    </div>
+  </section>
+
+  <section class="sec step" data-st="interface">
+    <div class="copy card">
+      <p class="kicker">03 · Interface</p>
+      <h2>Turn the structure into something usable.</h2>
+      <p>Flutter is my primary interface stack. I build screens, connect APIs, and handle loading, validation, and error states.</p>
+      <p class="evidence">My work includes customer and merchant apps, shared task boards, and quiz interfaces.</p>
+    </div>
+  </section>
+
+  <section class="sec step" data-st="request">
+    <div class="copy card">
+      <p class="kicker">04 · One request</p>
+      <h2>One action. Several responsibilities.</h2>
+      <p>An action travels through validation and storage, then returns a result. Run it and watch the light move through the stack.</p>
+      <div class="demo">
+        <p class="note">Runs only in this page. Nothing is sent to a server; records clear on reload.</p>
+        <label for="idea">Example record</label>
+        <div class="input-row"><input id="idea" maxlength="60" value="Prepare a release"><button id="send" type="button">Run request</button></div>
+        <ol class="trace" aria-label="Request path"><li data-trace="0">Input</li><li data-trace="1">Validation</li><li data-trace="2">Local record</li></ol>
+        <p id="requestStatus" role="status">Run the example to follow each step.</p>
+        <div class="demo-bottom"><span>Example records <strong id="recordCount">0</strong></span><button id="retry" type="button" disabled>Replay request</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec step" data-st="release">
+    <div class="copy card">
+      <p class="kicker">05 · Release</p>
+      <h2>Release is part of the job.</h2>
+      <p>I work on builds, deployment, app-store submissions, and the updates that follow.</p>
+      <p class="evidence">For Savy, I helped release the customer and merchant apps on iOS and Android, then continued development and maintenance as an independent consultant.</p>
+    </div>
+  </section>
+
+  <section class="sec work-intro" id="work" data-st="work">
+    <div class="copy">
+      <p class="kicker">Selected work</p>
+      <h2>What the stack became.</h2>
+      <p>Applications and systems I’ve helped design, build, and deliver. Each one appears on the screen as you reach it.</p>
+    </div>
+  </section>
+
+  <section class="sec project" data-st="p-savy">
+    <article class="copy card">
+      <img class="shot" src="../assets/savy-home.jpg" alt="Savy grocery app home screen" loading="lazy" width="390" height="844">
+      <p class="meta"><span>Commerce</span><span>2023–present</span></p>
+      <h3>Savy Market</h3>
+      <p class="sub">Customer apps. Merchant tools. Connected commerce.</p>
+      <p>I worked across Flutter applications, Spring Boot services, commerce rules, infrastructure, and iOS and Android releases.</p>
+      <p class="tech">Flutter · Spring Boot · PostgreSQL · AWS</p>
+      <button class="case-link" data-project="savy" type="button">Read case study</button>
+    </article>
+  </section>
+
+  <section class="sec project" data-st="p-focus">
+    <article class="copy card">
+      <img class="shot" src="../assets/focus-question.webp" alt="Focus quiz question screen" loading="lazy" width="390" height="844">
+      <p class="meta"><span>Education</span><span>iOS release</span></p>
+      <h3>Focus</h3>
+      <p class="sub">University quizzes with subscription access.</p>
+      <p>I led architecture and delivery across the Flutter app, Laravel backend, and Filament admin, including QR-based subscription access and the iOS release.</p>
+      <p class="tech">Flutter · Laravel · Filament</p>
+      <button class="case-link" data-project="focus" type="button">Read case study</button>
+    </article>
+  </section>
+
+  <section class="sec project" data-st="p-tickt">
+    <article class="copy card">
+      <img class="shot wide" src="../assets/tickt-home-dark.jpg" alt="Tickt website with its intercity bus booking form" loading="lazy" width="1330" height="760">
+      <p class="meta"><span>Transportation</span><span>2025</span></p>
+      <h3>Tickt</h3>
+      <p class="sub">From choosing a route to managing a trip.</p>
+      <p>I led a small team and worked across transportation workflows, the Laravel backend, Flutter operational interfaces, and the customer-facing website.</p>
+      <p class="tech">Flutter · Laravel · PostgreSQL · Next.js</p>
+      <button class="case-link" data-project="tickt" type="button">Read case study</button>
+    </article>
+  </section>
+
+  <section class="sec project" data-st="p-klus">
+    <article class="copy card">
+      <p class="meta"><span>Real-time collaboration</span><span>2025 · iOS release</span></p>
+      <h3>Klusbedrijf</h3>
+      <p class="sub">Project boards, tasks, and real-time collaboration.</p>
+      <p class="tech">Flutter · Supabase · Realtime</p>
+      <button class="case-link" data-project="klus" type="button">Read case study</button>
+      <p class="more">More projects: <button class="case-link inline" data-project="factory" type="button">Printing factory, production workflows</button></p>
+    </article>
+  </section>
+
+  <section class="sec experience" id="experience" data-st="experience">
+    <div class="copy card">
+      <p class="kicker">Experience</p>
+      <h2>Build. Ship. Stay involved.</h2>
+      <p class="muted">Product teams, independent consulting, and client delivery. Some roles ran concurrently.</p>
+      <ol class="career">
+        <li><span>Dec 2025 – present</span><h3>Backend Engineer</h3><p>Learning Go · Product team</p></li>
+        <li><span>Jul 2025 – present</span><h3>Software Consultant &amp; Engineer</h3><p>Savy Market · Independent consulting across development, infrastructure, maintenance, and app-store releases.</p></li>
+        <li><span>Nov 2023 – Jul 2025</span><h3>Software Engineer</h3><p>Si Leaders · Savy customer and merchant apps, commerce logic, admin tools, and backend architecture.</p></li>
+        <li><span>Jun 2023 – Nov 2024</span><h3>Software Engineer</h3><p>WCare · Flutter interfaces, REST API integration, bug fixes, and testing support. Remote, Lebanon.</p></li>
+        <li><span>Aug 2023 – present</span><h3>Founder &amp; Software Engineer</h3><p><a href="https://tech-sauce.abdkrj.site/" rel="noopener" target="_blank">TechSauce</a> · Requirements, estimation, architecture, delivery, and client communication, alongside employment.</p></li>
+      </ol>
+      <a class="text-link" href="../resume">View résumé</a>
+    </div>
+  </section>
+
+  <section class="sec about" id="about" data-st="about">
+    <div class="copy card">
+      <p class="kicker">About</p>
+      <h2>I want to understand what the software is actually for.</h2>
+      <p>I’m Abd, a software engineer based in Damascus. I work across Flutter apps and backend systems, and I’ve led small teams through client delivery.</p>
+      <p>I’ve worked directly with business owners, school administrators, and factory teams to turn requirements into working software. I’m comfortable moving between implementation, technical decisions, and client communication.</p>
+      <dl class="skills">
+        <div><dt>Interfaces</dt><dd>Flutter, Dart, BLoC, Provider</dd></div>
+        <div><dt>Systems</dt><dd>NestJS, Spring Boot, Laravel, Django, PostgreSQL</dd></div>
+        <div><dt>Delivery</dt><dd>Docker, GitLab CI/CD, AWS, Nginx, iOS &amp; Android releases</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="sec contact" id="contact" data-st="contact">
+    <div class="copy">
+      <p class="kicker">Engineering opportunities &amp; independent projects</p>
+      <h2>Have a role or project in mind?</h2>
+      <a class="btn big" href="mailto:abdallahkrj@gmail.com">Let’s talk</a>
+      <div class="contact-details">
+        <a href="mailto:abdallahkrj@gmail.com">abdallahkrj@gmail.com</a>
+        <button id="copy" type="button">Copy email</button>
+        <a href="https://www.linkedin.com/in/abd-allah-karajay-b4237a216" rel="noopener" target="_blank">LinkedIn</a>
+      </div>
+      <p id="copyStatus" role="status"></p>
+    </div>
+  </section>
+</main>
+<footer class="foot"><span>© 2026 Abd Allah Karajay</span><a href="#top">Back to top</a></footer>
+
+<dialog id="caseDialog" aria-labelledby="caseTitle"><button class="close-dialog" type="button" aria-label="Close case study">Close</button><div id="caseBody"></div></dialog>
+</body>
+</html>
