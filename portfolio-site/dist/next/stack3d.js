@@ -14,21 +14,23 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const phoneQ = matchMedia('(max-width: 900px)');
 const TEST = /[?&]test\b/.test(location.search);
 
-const C = { gold: 0xeab66b, stone: 0xe4e0d4, mist: 0xaeada2, slate: 0x75776e, graphite: 0x45473f, ink: 0x101110 };
+/* Ablaq tokens (DESIGN.md): limestone and basalt courses, copper for the one thing that matters */
+const C = { limestone: 0xefe7d8, basalt: 0x2a2723, copper: 0xb4562d, copperLight: 0xe08a5f, card: 0xf5f0e6, sandstone: 0xc9b89a };
+await Promise.race([Promise.all([document.fonts.load('500 40px "JetBrains Mono"'), document.fonts.load('400 80px Fraunces')]), new Promise(r => setTimeout(r, 1200))]).catch(() => {});
 
 /* ---------- Renderer, camera, light ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 let dprCap = phoneQ.matches ? 1 : Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(dprCap);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-scene.add(new THREE.HemisphereLight(0xfff3df, 0x171913, 1.25));
-const key = new THREE.DirectionalLight(0xffe6c0, 2.4); key.position.set(4, 8, 6); scene.add(key);
-const rim = new THREE.DirectionalLight(0xb9d0ff, 0.7); rim.position.set(-6, 3, -5); scene.add(rim);
+scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb9ab92, 1.35));
+const key = new THREE.DirectionalLight(0xfff0dc, 2.0); key.position.set(4, 8, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.45); rim.position.set(-6, 3, -5); scene.add(rim);
 
 const stage = new THREE.Group();   // everything that moves together
 scene.add(stage);
@@ -70,37 +72,57 @@ const plateGeo = (() => {
 })();
 
 const LAYERS = [
-  { name: 'App', note: 'Flutter screens, states, and API calls', base: C.stone, ink: '#1c1d19', tag: '01  APP', line: 'Flutter · Dart' },
-  { name: 'API', note: 'Validation, access rules, and business logic', base: C.mist, ink: '#1c1d19', tag: '02  API', line: 'Laravel · Spring Boot · NestJS' },
-  { name: 'Data', note: 'Models, storage, and history', base: C.slate, ink: '#f1efe6', tag: '03  DATA', line: 'PostgreSQL' },
-  { name: 'Release', note: 'Builds, deployment, and app-store releases', base: C.graphite, ink: '#f1efe6', tag: '04  RELEASE', line: 'Docker · CI/CD · iOS · Android' },
+  { name: 'App', note: 'Flutter screens, states, and API calls', base: C.limestone, ink: '#22201d', tag: '01  APP', line: 'Flutter · Dart', stone: 'lime' },
+  { name: 'API', note: 'Validation, access rules, and business logic', base: C.basalt, ink: '#e4daca', tag: '02  API', line: 'Laravel · Spring Boot · NestJS', stone: 'basalt' },
+  { name: 'Data', note: 'Models, storage, and history', base: C.limestone, ink: '#22201d', tag: '03  DATA', line: 'PostgreSQL', stone: 'lime' },
+  { name: 'Release', note: 'Builds, deployment, and app-store releases', base: C.basalt, ink: '#e4daca', tag: '04  RELEASE', line: 'Docker · CI/CD · iOS · Android', stone: 'basalt' },
 ];
 
 function topTexture(L, lit) {
-  if (lit) L = Object.assign({}, L, { base: C.gold, ink: '#2a1d0a' });
+  if (lit) L = Object.assign({}, L, { base: C.copper, ink: '#f5f0e6' });
   return canvasTex(1024, 1024, (x, w, h) => {
     x.fillStyle = hex(L.base); x.fillRect(0, 0, w, h);
     // a quiet blueprint grid
-    x.strokeStyle = L.ink; x.globalAlpha = 0.1; x.lineWidth = 2;
+    x.strokeStyle = L.ink; x.globalAlpha = 0.07; x.lineWidth = 2;
     for (let i = 64; i < w; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); }
-    x.globalAlpha = 0.35; x.strokeRect(70, 70, w - 140, h - 140);
+    x.globalAlpha = 0.25; x.strokeRect(70, 70, w - 140, h - 140);
     x.globalAlpha = 1; x.fillStyle = L.ink;
-    x.font = '700 76px ui-monospace, Menlo, Consolas, monospace'; x.fillText(L.tag, 100, h - 190);
-    x.globalAlpha = 0.75; x.font = '400 40px ui-monospace, Menlo, Consolas, monospace';
+    x.font = '700 76px JetBrains Mono, ui-monospace, Menlo, monospace'; x.fillText(L.tag, 100, h - 190);
+    x.globalAlpha = 0.75; x.font = '400 40px JetBrains Mono, ui-monospace, Menlo, monospace';
     let line = L.line; while (x.measureText(line).width > w - 200 && line.length > 4) line = line.slice(0, -2);
     x.fillText(line, 100, h - 120);
   });
 }
 
+const edgeGeo = new THREE.PlaneGeometry(2.5, 0.2);
+function edgeTexture(L) {
+  return canvasTex(1250, 100, (x, w, h) => {
+    x.clearRect(0, 0, w, h);
+    x.fillStyle = L.ink; x.textBaseline = 'middle';
+    x.font = '500 54px JetBrains Mono, ui-monospace, Menlo, monospace';
+    x.fillText(L.tag.replace('  ', ' · '), 24, h / 2 + 2);
+    x.globalAlpha = 0.7; x.font = '400 40px JetBrains Mono, ui-monospace, Menlo, monospace';
+    let line = L.line; while (x.measureText(line).width > w - 520 && line.length > 4) line = line.slice(0, -2);
+    x.textAlign = 'right'; x.fillText(line, w - 24, h / 2 + 2);
+  });
+}
 const slabs = LAYERS.map((L, i) => {
-  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(0.7), roughness: 0.55, metalness: 0.2 });
-  const top = new THREE.MeshStandardMaterial({ map: topTexture(L), roughness: 0.55, metalness: 0.15 });
+  const lime = L.stone === 'lime';
+  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(lime ? 0.82 : 0.9), roughness: lime ? 0.85 : 0.6, metalness: lime ? 0 : 0.05 });
+  const top = new THREE.MeshStandardMaterial({ map: topTexture(L), roughness: lime ? 0.85 : 0.6, metalness: lime ? 0 : 0.05 });
   const m = new THREE.Mesh(slabGeo, [top, side]);
   m.rotation.order = 'YXZ';
-  const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: topTexture(L, true), roughness: 0.45, metalness: 0.2, transparent: true, opacity: 0, depthWrite: false }));
+  const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: topTexture(L, true), roughness: 0.55, metalness: 0.25, transparent: true, opacity: 0, depthWrite: false }));
   plate.rotation.x = -Math.PI / 2; plate.position.y = H / 2 + 0.038; plate.visible = false;
   m.add(plate);
-  m.userData = { i, side, top, plate, baseSide: side.color.clone(), acc: 0 };
+  // The name on all four edges, so it reads even when the layers are stacked tight
+  const edge = new THREE.MeshStandardMaterial({ map: edgeTexture(L), transparent: true, roughness: lime ? 0.85 : 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
+  const ED = W / 2 + 0.037;
+  [[0, 0, ED], [Math.PI / 2, ED, 0], [Math.PI, 0, -ED], [-Math.PI / 2, -ED, 0]].forEach(([ry, x, z]) => {
+    const e = new THREE.Mesh(edgeGeo, edge);   // a plane faces +z; turn it to face out of each edge
+    e.position.set(x, 0, z); e.rotation.y = ry; m.add(e);
+  });
+  m.userData = { i, side, top, plate, edge, baseSide: side.color.clone(), acc: 0 };
   stage.add(m);
   return m;
 });
@@ -108,13 +130,13 @@ const slabs = LAYERS.map((L, i) => {
 /* Soft shadow under the stack */
 const shadowTex = canvasTex(256, 256, (x, w) => {
   const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-  g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w);
+  g.addColorStop(0, 'rgba(34,32,29,.42)'); g.addColorStop(1, 'rgba(34,32,29,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w);
 });
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2; stage.add(shadow);
 
 /* The connection rail: appears when the layers start talking to each other */
-const railMat = new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0 });
+const railMat = new THREE.MeshBasicMaterial({ color: C.copper, transparent: true, opacity: 0 });
 const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 8), railMat);
 stage.add(rail);
 const RAIL_X = W / 2 + 0.32, RAIL_Z = D / 2 - 0.4;
@@ -122,18 +144,18 @@ const RAIL_X = W / 2 + 0.32, RAIL_Z = D / 2 - 0.4;
 /* The request: a small gold light that travels between layers */
 const glowTex = canvasTex(128, 128, (x, w) => {
   const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
-  g.addColorStop(0, 'rgba(255,236,200,1)'); g.addColorStop(.25, 'rgba(234,182,107,.75)'); g.addColorStop(1, 'rgba(234,182,107,0)');
+  g.addColorStop(0, 'rgba(224,138,95,.95)'); g.addColorStop(.3, 'rgba(180,86,45,.45)'); g.addColorStop(1, 'rgba(180,86,45,0)');
   x.fillStyle = g; x.fillRect(0, 0, w, w);
 });
 const packet = new THREE.Group();
-packet.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })));
-const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+packet.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: C.copper })));
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false }));
 glow.scale.setScalar(0.9); packet.add(glow);
 stage.add(packet);
 
 /* The screen: rises out of the App layer to show each project */
 const screen = new THREE.Group();
-const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.74, 0.1), new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.35, metalness: 0.6 }));
+const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.74, 0.1), new THREE.MeshStandardMaterial({ color: 0x22201d, roughness: 0.4, metalness: 0.35 }));
 const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 2.62), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
 glass.position.z = 0.052;
 screen.add(phoneBody, glass);
@@ -148,10 +170,12 @@ function loadShot(keyName, url) {
 }
 // Drawn screens for work without a screenshot
 shots.blank = canvasTex(512, 1080, (x, w, h) => {
-  x.fillStyle = '#101110'; x.fillRect(0, 0, w, h);
-  x.fillStyle = '#f3f0e7'; x.font = '800 150px Arial'; x.fillText('a', 150, 600);
-  x.fillStyle = '#eab66b'; x.fillText('k', 240, 600); x.beginPath(); x.arc(345, 590, 13, 0, 7); x.fill();
-  x.fillStyle = '#8d907f'; x.font = '28px ui-monospace, Menlo, monospace'; x.fillText('SELECTED WORK', 150, 680);
+  x.fillStyle = '#ece4d3'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#ece4d3' : '#22201d'; x.fillRect(150, 700 + i * 12, 212, 12); }
+  x.fillStyle = '#22201d'; x.font = '500 150px Fraunces, Georgia, serif'; x.fillText('a', 150, 600);
+  x.font = 'italic 500 150px Fraunces, Georgia, serif'; x.fillText('k', 238, 600);
+  x.fillStyle = '#b4562d'; x.beginPath(); x.arc(330, 590, 13, 0, 7); x.fill();
+  x.fillStyle = '#5e584f'; x.font = '500 28px "JetBrains Mono", ui-monospace, monospace'; x.fillText('SELECTED WORK', 150, 820);
 });
 shots.klus = canvasTex(512, 1080, (x, w, h) => {
   x.fillStyle = '#f4f3ee'; x.fillRect(0, 0, w, h);
@@ -175,15 +199,16 @@ shots.factory = shots.klus;
 /* The release: a build card rises out of the stack, then splits into the two stores */
 function cardTex(kicker, big, sub) {
   return canvasTex(640, 392, (x, w, h) => {
-    x.fillStyle = '#1b1d19'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = '#eab66b'; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28);
-    x.fillStyle = '#eab66b'; x.font = '700 30px ui-monospace, Menlo, Consolas, monospace'; x.fillText(kicker, 48, 82);
-    x.fillStyle = '#f3f0e7'; x.font = '700 104px Arial, Helvetica, sans-serif'; x.fillText(big, 44, 222);
-    x.fillStyle = '#b7b9ac'; x.font = '400 34px ui-monospace, Menlo, Consolas, monospace'; x.fillText(sub, 48, 312);
+    x.fillStyle = '#f5f0e6'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#d6cbb6'; x.lineWidth = 4; x.strokeRect(2, 2, w - 4, h - 4);
+    x.fillStyle = '#b4562d'; x.fillRect(0, 0, 14, h);
+    x.fillStyle = '#9c4824'; x.font = '500 30px "JetBrains Mono", ui-monospace, monospace'; x.fillText(kicker, 52, 82);
+    x.fillStyle = '#22201d'; x.font = '400 112px Fraunces, Georgia, serif'; x.fillText(big, 48, 226);
+    x.fillStyle = '#5e584f'; x.font = '400 32px "JetBrains Mono", ui-monospace, monospace'; x.fillText(sub, 52, 316);
   });
 }
 const cardGeo = new THREE.BoxGeometry(1.6, 0.98, 0.06);
-const cardEdge = new THREE.MeshStandardMaterial({ color: 0x2a2c27, roughness: 0.5, metalness: 0.4 });
+const cardEdge = new THREE.MeshStandardMaterial({ color: C.sandstone, roughness: 0.8, metalness: 0 });
 function makeCard(tex) {
   const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
   const m = new THREE.Mesh(cardGeo, [cardEdge, cardEdge, cardEdge, cardEdge, face, cardEdge]);
@@ -194,9 +219,9 @@ const buildCard = makeCard(cardTex('01 · BUILD', 'v1.0', 'tested · signed'));
 const iosCard = makeCard(cardTex('02 · RELEASE', 'iOS', 'App Store'));
 const androidCard = makeCard(cardTex('02 · RELEASE', 'Android', 'Google Play'));
 ship.add(buildCard, iosCard, androidCard);
-const chip = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+const chip = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false }));
 chip.scale.setScalar(0.55); chip.visible = false; ship.add(chip);
-const linkMat = new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0 });
+const linkMat = new THREE.MeshBasicMaterial({ color: C.copper, transparent: true, opacity: 0 });
 const links = [0, 1, 2].map(() => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), linkMat); l.visible = false; ship.add(l); return l; });
 function placeLink(l, a, b) {
   l.position.copy(a).add(b).multiplyScalar(0.5);
@@ -216,21 +241,21 @@ const POSES = {
   interface:  P({ g: 0.5, ry: -0.6, rail: 0.4, focus: [0, 0, 0.55, 0.65, 0.55], acc: [1, 0, 0, 0] }),
   request:    P({ g: 0.55, ry: -0.75, rail: 1, light: 1, loop: 1 }),
   release:    P({ g: 0.015, ry: -0.5, y: -0.95, s: 0.86, focus: [3, 0, 0, 0.18, 0], acc: [0, 0, 0, 1], ship: 1 }),
-  work:       P({ g: 0.05, ry: -0.5, y: -1.75, s: 0.72, screen: 1, shot: 'blank', acc: [0.55, 0, 0, 0] }),
-  'p-savy':   P({ g: 0.05, ry: -0.42, y: -1.75, s: 0.72, screen: 1, shot: 'savy', acc: [0.55, 0, 0, 0] }),
-  'p-focus':  P({ g: 0.05, ry: -0.58, y: -1.75, s: 0.72, screen: 1, shot: 'focus', acc: [0.55, 0, 0, 0] }),
-  'p-tickt':  P({ g: 0.05, ry: -0.46, y: -1.75, s: 0.72, screen: 1, shot: 'tickt', acc: [0.55, 0, 0, 0] }),
-  'p-klus':   P({ g: 0.05, ry: -0.56, y: -1.75, s: 0.72, screen: 1, shot: 'klus', acc: [0.55, 0, 0, 0] }),
+  work:       P({ g: 0.05, ry: -0.5, y: -1.75, s: 0.72, screen: 1, shot: 'blank' }),
+  'p-savy':   P({ g: 0.05, ry: -0.42, y: -1.75, s: 0.72, screen: 1, shot: 'savy' }),
+  'p-focus':  P({ g: 0.05, ry: -0.58, y: -1.75, s: 0.72, screen: 1, shot: 'focus' }),
+  'p-tickt':  P({ g: 0.05, ry: -0.46, y: -1.75, s: 0.72, screen: 1, shot: 'tickt' }),
+  'p-klus':   P({ g: 0.05, ry: -0.56, y: -1.75, s: 0.72, screen: 1, shot: 'klus' }),
   experience: P({ g: 0.32, ry: -1.05, rx: 0.08, stair: 1, s: 0.86 }),
   about:      P({ g: 0.07, ry: -2.2, y: -0.05 }),
-  contact:    P({ g: 0, ry: -3.75, closed: 1, s: 1.04, y: -0.05, acc: [1, 1, 1, 1] }),
+  contact:    P({ g: 0, ry: -3.75, closed: 1, s: 1.04, y: -0.05, acc: [1, 0, 0, 0] }),
 };
 const CAPTIONS = {
   hero: 'App · API · Data · Release', require: 'Requirements first: every layer has a reason',
   structure: 'Each layer owns one responsibility', interface: 'The App layer: what people actually touch',
   request: 'One request: App → API → Data → back', release: 'Release: build → iOS & Android → updates',
   work: 'Selected work', 'p-savy': 'Savy Market', 'p-focus': 'Focus', 'p-tickt': 'Tickt', 'p-klus': 'Klusbedrijf · illustration',
-  experience: 'Experience', about: 'About', contact: 'Ready to ship',
+  experience: 'Experience', about: 'About', contact: 'A finished course, ready to ship',
 };
 
 const sections = [...document.querySelectorAll('[data-st]')].filter(el => POSES[el.dataset.st]);
@@ -319,7 +344,7 @@ function introOffset(i, now) {
 
 /* ---------- Frame ---------- */
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
-const gold = new THREE.Color(C.gold);
+const gold = new THREE.Color(C.copper);  // the accent (name kept for the lerps below)
 const prof = { apply: 0, render: 0 };
 let lastPoseKey = '', running = true, lastFrame = 0, frames = 0, slowSum = 0, slowN = 0;
 
@@ -356,13 +381,13 @@ function apply(now) {
     m.scale.setScalar(1 + m.userData.hl * 0.035);
     // Gold marks the layer this section is about (all four at the end: one shipped block)
     m.userData.acc = lerp(a.acc[n], b.acc[n], t);
-    m.userData.side.emissive.setRGB(0.25, 0.17, 0.05).multiplyScalar(m.userData.hl * 0.6 + closed * 0.2);
-    m.userData.top.emissive.setRGB(0.25, 0.17, 0.05).multiplyScalar(m.userData.hl * 0.4);
+    m.userData.side.emissive.setRGB(0.22, 0.09, 0.04).multiplyScalar(m.userData.hl * 0.6);
+    m.userData.top.emissive.setRGB(0.22, 0.09, 0.04).multiplyScalar(m.userData.hl * 0.4);
   });
 
   const bottom = layerY(3, g) - H / 2 - 0.25;
   shadow.position.y = Math.min(bottom, layerY(3, 0.07) - H / 2 - 0.05);
-  shadow.material.opacity = 0.9 - clamp(g) * 0.4;
+  shadow.material.opacity = 0.85 - clamp(g) * 0.45;
 
   // Rail along the front-right corner
   const ra = k('rail');

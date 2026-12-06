@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101110">
+<meta name="theme-color" content="#ECE4D3">
 <title>Abd Allah Karajay | From idea to reality</title>
 <meta name="description" content="Software engineer in Damascus. Flutter applications, backend systems, and the engineering that connects an idea to a working product.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../assets/mark.svg">
+<link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="next.css">
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <script>
@@ -31,7 +33,12 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
 <!-- The stage: one fixed 3D scene behind the right half (top band on phones). -->
 <div class="stage" aria-hidden="true">
   <canvas id="stack"></canvas>
-  <img class="poster" src="../assets/hero-sculpture.webp" alt="">
+  <svg class="poster" viewBox="0 0 400 330" role="presentation"><!-- No-WebGL picture: the four courses, App to Release -->
+    <g stroke="#22201D" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M200 228 352 168v22l-152 60-152-60v-22Z" fill="#2A2723"/><path d="M200 108 352 168 200 228 48 168Z" fill="#B4562D"/>
+      <path d="M200 176 352 116v22l-152 60-152-60v-22Z" fill="#CDBFA6"/><path d="M200 56 352 116 200 176 48 116Z" fill="#E4DACA"/>
+      <path d="M200 124 352 64v22l-152 60-152-60V64Z" fill="#2A2723"/><path d="M200 4 352 64 200 124 48 64Z" fill="#3A3631"/>
+    </g></svg>
   <div class="loader" id="loader">
     <svg viewBox="0 0 200 160" class="loader-art"><g fill="none" stroke="currentColor" stroke-width="1.2">
       <path d="M100 18 172 46 100 74 28 46Z"/><path d="M28 46v8l72 28 72-28v-8"/>
@@ -51,6 +58,8 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
       <p class="hint desk-only">Scroll: the system comes apart one layer at a time.</p>
     </div>
   </section>
+
+  <div class="courses short" aria-hidden="true"></div>
 
   <section class="sec step" data-st="require">
     <div class="copy card">
@@ -103,6 +112,8 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
       <p class="evidence">For Savy, I helped release the customer and merchant apps on iOS and Android, then continued development and maintenance as an independent consultant.</p>
     </div>
   </section>
+
+  <div class="courses short" aria-hidden="true"></div>
 
   <section class="sec work-intro" id="work" data-st="work">
     <div class="copy">
@@ -203,6 +214,7 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
     </div>
   </section>
 </main>
+<div class="courses short" aria-hidden="true"></div>
 <footer class="foot"><span>© 2026 Abd Allah Karajay</span><a href="#top">Back to top</a></footer>
 
 <dialog id="caseDialog" aria-labelledby="caseTitle"><button class="close-dialog" type="button" aria-label="Close case study">Close</button><div id="caseBody"></div></dialog>
