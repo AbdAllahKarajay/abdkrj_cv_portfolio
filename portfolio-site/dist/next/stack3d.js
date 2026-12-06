@@ -14,7 +14,7 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 const phoneQ = matchMedia('(max-width: 900px)');
 const TEST = /[?&]test\b/.test(location.search);
 
-const C = { gold: 0xeab66b, sage: 0x7f8f6d, olive: 0x46533e, bronze: 0xb07f45, ink: 0x101110 };
+const C = { gold: 0xeab66b, stone: 0xe4e0d4, mist: 0xaeada2, slate: 0x75776e, graphite: 0x45473f, ink: 0x101110 };
 
 /* ---------- Renderer, camera, light ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -58,15 +58,26 @@ function slabGeometry() {
   return g;
 }
 const slabGeo = slabGeometry();
+const plateGeo = (() => {
+  const r = 0.26, w = W - 0.04, d = D - 0.04, x = -w / 2, y = -d / 2, s = new THREE.Shape();
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+  s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ShapeGeometry(s, 6), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, (p.getY(i) + D / 2) / D);
+  return g;
+})();
 
 const LAYERS = [
-  { name: 'App', note: 'Flutter screens, states, and API calls', base: C.gold, ink: '#2a1d0a', tag: '01  APP', line: 'Flutter · Dart' },
-  { name: 'API', note: 'Validation, access rules, and business logic', base: C.sage, ink: '#f3f0e7', tag: '02  API', line: 'Laravel · Spring Boot · NestJS' },
-  { name: 'Data', note: 'Models, storage, and history', base: C.olive, ink: '#f3f0e7', tag: '03  DATA', line: 'PostgreSQL' },
-  { name: 'Release', note: 'Builds, deployment, and app-store releases', base: C.bronze, ink: '#22160a', tag: '04  RELEASE', line: 'Docker · CI/CD · iOS · Android' },
+  { name: 'App', note: 'Flutter screens, states, and API calls', base: C.stone, ink: '#1c1d19', tag: '01  APP', line: 'Flutter · Dart' },
+  { name: 'API', note: 'Validation, access rules, and business logic', base: C.mist, ink: '#1c1d19', tag: '02  API', line: 'Laravel · Spring Boot · NestJS' },
+  { name: 'Data', note: 'Models, storage, and history', base: C.slate, ink: '#f1efe6', tag: '03  DATA', line: 'PostgreSQL' },
+  { name: 'Release', note: 'Builds, deployment, and app-store releases', base: C.graphite, ink: '#f1efe6', tag: '04  RELEASE', line: 'Docker · CI/CD · iOS · Android' },
 ];
 
-function topTexture(L) {
+function topTexture(L, lit) {
+  if (lit) L = Object.assign({}, L, { base: C.gold, ink: '#2a1d0a' });
   return canvasTex(1024, 1024, (x, w, h) => {
     x.fillStyle = hex(L.base); x.fillRect(0, 0, w, h);
     // a quiet blueprint grid
@@ -82,11 +93,14 @@ function topTexture(L) {
 }
 
 const slabs = LAYERS.map((L, i) => {
-  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(0.72), roughness: 0.5, metalness: 0.3 });
+  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(0.7), roughness: 0.55, metalness: 0.2 });
   const top = new THREE.MeshStandardMaterial({ map: topTexture(L), roughness: 0.55, metalness: 0.15 });
   const m = new THREE.Mesh(slabGeo, [top, side]);
   m.rotation.order = 'YXZ';
-  m.userData = { i, side, top, baseSide: side.color.clone() };
+  const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: topTexture(L, true), roughness: 0.45, metalness: 0.2, transparent: true, opacity: 0, depthWrite: false }));
+  plate.rotation.x = -Math.PI / 2; plate.position.y = H / 2 + 0.038; plate.visible = false;
+  m.add(plate);
+  m.userData = { i, side, top, plate, baseSide: side.color.clone(), acc: 0 };
   stage.add(m);
   return m;
 });
@@ -158,30 +172,63 @@ shots.klus = canvasTex(512, 1080, (x, w, h) => {
 });
 shots.factory = shots.klus;
 
+/* The release: a build card rises out of the stack, then splits into the two stores */
+function cardTex(kicker, big, sub) {
+  return canvasTex(640, 392, (x, w, h) => {
+    x.fillStyle = '#1b1d19'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#eab66b'; x.lineWidth = 6; x.strokeRect(14, 14, w - 28, h - 28);
+    x.fillStyle = '#eab66b'; x.font = '700 30px ui-monospace, Menlo, Consolas, monospace'; x.fillText(kicker, 48, 82);
+    x.fillStyle = '#f3f0e7'; x.font = '700 104px Arial, Helvetica, sans-serif'; x.fillText(big, 44, 222);
+    x.fillStyle = '#b7b9ac'; x.font = '400 34px ui-monospace, Menlo, Consolas, monospace'; x.fillText(sub, 48, 312);
+  });
+}
+const cardGeo = new THREE.BoxGeometry(1.6, 0.98, 0.06);
+const cardEdge = new THREE.MeshStandardMaterial({ color: 0x2a2c27, roughness: 0.5, metalness: 0.4 });
+function makeCard(tex) {
+  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  const m = new THREE.Mesh(cardGeo, [cardEdge, cardEdge, cardEdge, cardEdge, face, cardEdge]);
+  m.visible = false; return m;
+}
+const ship = new THREE.Group(); stage.add(ship);
+const buildCard = makeCard(cardTex('01 · BUILD', 'v1.0', 'tested · signed'));
+const iosCard = makeCard(cardTex('02 · RELEASE', 'iOS', 'App Store'));
+const androidCard = makeCard(cardTex('02 · RELEASE', 'Android', 'Google Play'));
+ship.add(buildCard, iosCard, androidCard);
+const chip = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+chip.scale.setScalar(0.55); chip.visible = false; ship.add(chip);
+const linkMat = new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0 });
+const links = [0, 1, 2].map(() => { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1, 6), linkMat); l.visible = false; ship.add(l); return l; });
+function placeLink(l, a, b) {
+  l.position.copy(a).add(b).multiplyScalar(0.5);
+  const d = tmpL.copy(b).sub(a); l.scale.set(1, d.length(), 1);
+  l.quaternion.setFromUnitVectors(UP, d.normalize());
+}
+const UP = new THREE.Vector3(0, 1, 0), tmpL = new THREE.Vector3(), tmpL2 = new THREE.Vector3();
+
 /* ---------- Poses: one per section with data-st ---------- */
 // g: gap between layers · ry/rx: stage turn · y/x: stage offset · s: scale · rail/light/screen: 0..1
 // focus: [layer, dx, dy, dz, tilt] · stair: spread layers sideways · closed: layers merge into one gold block
-const P = (o) => Object.assign({ g: 0.06, ry: -0.62, rx: 0, y: 0, x: 0, s: 1, rail: 0, light: 0, screen: 0, shot: 'blank', focus: null, stair: 0, closed: 0, loop: 0 }, o);
+const P = (o) => Object.assign({ g: 0.06, ry: -0.62, rx: 0, y: 0, x: 0, s: 1, rail: 0, light: 0, screen: 0, shot: 'blank', focus: null, stair: 0, closed: 0, loop: 0, acc: [0, 0, 0, 0], ship: 0 }, o);
 const POSES = {
   hero:       P({ g: 0.07, ry: -0.62, y: -0.1, s: 1.12 }),
   require:    P({ g: 0.95, ry: -0.32, y: 0.05, s: 0.9 }),
-  structure:  P({ g: 0.62, ry: -0.85, rail: 1, focus: [2, 0.55, 0, 0.2, 0] }),
-  interface:  P({ g: 0.5, ry: -0.6, rail: 0.4, focus: [0, 0, 0.55, 0.65, 0.55] }),
+  structure:  P({ g: 0.62, ry: -0.85, rail: 1, focus: [2, 0.55, 0, 0.2, 0], acc: [0, 0, 1, 0] }),
+  interface:  P({ g: 0.5, ry: -0.6, rail: 0.4, focus: [0, 0, 0.55, 0.65, 0.55], acc: [1, 0, 0, 0] }),
   request:    P({ g: 0.55, ry: -0.75, rail: 1, light: 1, loop: 1 }),
-  release:    P({ g: 0.1, ry: -0.5, focus: [3, 0, -0.08, 0.7, 0] }),
-  work:       P({ g: 0.05, ry: -0.5, y: -1.75, s: 0.72, screen: 1, shot: 'blank' }),
-  'p-savy':   P({ g: 0.05, ry: -0.42, y: -1.75, s: 0.72, screen: 1, shot: 'savy' }),
-  'p-focus':  P({ g: 0.05, ry: -0.58, y: -1.75, s: 0.72, screen: 1, shot: 'focus' }),
-  'p-tickt':  P({ g: 0.05, ry: -0.46, y: -1.75, s: 0.72, screen: 1, shot: 'tickt' }),
-  'p-klus':   P({ g: 0.05, ry: -0.56, y: -1.75, s: 0.72, screen: 1, shot: 'klus' }),
+  release:    P({ g: 0.015, ry: -0.5, y: -0.95, s: 0.86, focus: [3, 0, 0, 0.18, 0], acc: [0, 0, 0, 1], ship: 1 }),
+  work:       P({ g: 0.05, ry: -0.5, y: -1.75, s: 0.72, screen: 1, shot: 'blank', acc: [0.55, 0, 0, 0] }),
+  'p-savy':   P({ g: 0.05, ry: -0.42, y: -1.75, s: 0.72, screen: 1, shot: 'savy', acc: [0.55, 0, 0, 0] }),
+  'p-focus':  P({ g: 0.05, ry: -0.58, y: -1.75, s: 0.72, screen: 1, shot: 'focus', acc: [0.55, 0, 0, 0] }),
+  'p-tickt':  P({ g: 0.05, ry: -0.46, y: -1.75, s: 0.72, screen: 1, shot: 'tickt', acc: [0.55, 0, 0, 0] }),
+  'p-klus':   P({ g: 0.05, ry: -0.56, y: -1.75, s: 0.72, screen: 1, shot: 'klus', acc: [0.55, 0, 0, 0] }),
   experience: P({ g: 0.32, ry: -1.05, rx: 0.08, stair: 1, s: 0.86 }),
   about:      P({ g: 0.07, ry: -2.2, y: -0.05 }),
-  contact:    P({ g: 0, ry: -3.75, closed: 1, s: 1.04, y: -0.05 }),
+  contact:    P({ g: 0, ry: -3.75, closed: 1, s: 1.04, y: -0.05, acc: [1, 1, 1, 1] }),
 };
 const CAPTIONS = {
   hero: 'App · API · Data · Release', require: 'Requirements first: every layer has a reason',
   structure: 'Each layer owns one responsibility', interface: 'The App layer: what people actually touch',
-  request: 'One request: App → API → Data → back', release: 'Release: builds, stores, and updates',
+  request: 'One request: App → API → Data → back', release: 'Release: build → iOS & Android → updates',
   work: 'Selected work', 'p-savy': 'Savy Market', 'p-focus': 'Focus', 'p-tickt': 'Tickt', 'p-klus': 'Klusbedrijf · illustration',
   experience: 'Experience', about: 'About', contact: 'Ready to ship',
 };
@@ -307,9 +354,9 @@ function apply(now) {
     const hover = hovered === n ? 1 : 0;
     m.userData.hl = lerp(m.userData.hl || 0, hover, 0.15);
     m.scale.setScalar(1 + m.userData.hl * 0.035);
-    // Closing: every layer warms to gold, the block reads as one shipped thing
-    m.userData.side.color.copy(m.userData.baseSide).lerp(gold, closed * 0.75);
-    m.userData.side.emissive.setRGB(0.25, 0.17, 0.05).multiplyScalar(m.userData.hl * 0.6 + closed * 0.25);
+    // Gold marks the layer this section is about (all four at the end: one shipped block)
+    m.userData.acc = lerp(a.acc[n], b.acc[n], t);
+    m.userData.side.emissive.setRGB(0.25, 0.17, 0.05).multiplyScalar(m.userData.hl * 0.6 + closed * 0.2);
     m.userData.top.emissive.setRGB(0.25, 0.17, 0.05).multiplyScalar(m.userData.hl * 0.4);
   });
 
@@ -346,13 +393,50 @@ function apply(now) {
       glow.scale.setScalar(0.9);
     }
     packet.scale.setScalar(Math.max(0.001, li));
-    // light up the layer the request is passing
+    // the layer the request is passing turns gold
     slabs.forEach((m, n) => {
       const d = Math.abs(packet.position.y - layerY(n, g));
-      m.userData.top.emissive.r += clamp(1 - d / 0.4) * 0.22 * li;
-      m.userData.top.emissive.g += clamp(1 - d / 0.4) * 0.15 * li;
-      m.userData.top.emissive.b += clamp(1 - d / 0.4) * 0.04 * li;
+      m.userData.acc = Math.max(m.userData.acc, clamp(1 - d / 0.45) * li);
     });
+  }
+  slabs.forEach(m => {
+    const ac = m.userData.acc;
+    m.userData.plate.visible = ac > 0.01;
+    m.userData.plate.material.opacity = ac;
+    m.userData.side.color.copy(m.userData.baseSide).lerp(gold, ac * 0.85);
+  });
+
+  // The release sequence: build rises out of the stack, then splits into iOS and Android, then updates flow
+  const sp = k('ship');
+  const shipOn = sp > 0.01;
+  [buildCard, iosCard, androidCard, chip, ...links].forEach(o => { o.visible = shipOn; });
+  if (shipOn) {
+    ship.rotation.y = -stage.rotation.y;           // cards face the reader
+    const topY = layerY(0, g) + H / 2;
+    const rise = smooth(clamp(sp / 0.5)), split = smooth(clamp((sp - 0.5) / 0.5));
+    // The build leaves the gold Release layer and climbs the front of the stack
+    const relY = layerY(3, g);
+    buildCard.position.set(0, lerp(relY, topY + 0.95, rise) - split * 0.1, lerp(2.15, 0.4, smooth(clamp((rise - 0.35) / 0.65))));
+    buildCard.scale.setScalar(Math.max(0.001, rise * 1.2));
+    const bx = 1.25 * split, by = topY + 0.95 + split * 1.45;
+    iosCard.position.set(-bx, lerp(buildCard.position.y, by, split), 0.4);
+    androidCard.position.set(bx, lerp(buildCard.position.y, by, split), 0.4);
+    iosCard.scale.setScalar(Math.max(0.001, split * 1.1));
+    androidCard.scale.setScalar(Math.max(0.001, split * 1.1));
+    linkMat.opacity = split * 0.8;
+    const from = tmpA.set(0, buildCard.position.y + 0.59, buildCard.position.z);
+    placeLink(links[0], from, tmpB.set(-bx, iosCard.position.y - 0.54, 0.4));
+    placeLink(links[1], from, tmpB.set(bx, androidCard.position.y - 0.54, 0.4));
+    links[0].visible = links[1].visible = split > 0.02;
+    placeLink(links[2], tmpB.set(0, relY, 1.95), tmpL2.set(0, buildCard.position.y - 0.59, buildCard.position.z));
+    links[2].visible = rise > 0.05;
+    // Updates keep flowing from the build to both stores
+    chip.visible = split > 0.95 && !reduced.matches;
+    if (chip.visible) {
+      const c = (now / 1700) % 2, side = c < 1 ? -1 : 1, f = smooth(c % 1);
+      chip.position.set(lerp(0, side * bx, f), lerp(from.y, by - 0.54, f), 0.42);
+      chip.material.opacity = Math.sin(f * Math.PI);
+    }
   }
 
   // The screen: rises from the App layer, flips between projects
