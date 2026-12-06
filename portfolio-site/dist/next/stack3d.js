@@ -23,7 +23,7 @@ await Promise.race([Promise.all([document.fonts.load('500 40px "JetBrains Mono"'
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.06;
 let dprCap = phoneQ.matches ? 1 : Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(dprCap);
 
@@ -33,7 +33,13 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.6;
 scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb9ab92, 0.7));
-const key = new THREE.DirectionalLight(0xfff0dc, 1.7); key.position.set(4, 8, 6); scene.add(key);
+const key = new THREE.DirectionalLight(0xfff0dc, 1.8); key.position.set(4, 8, 6); scene.add(key);
+renderer.shadowMap.enabled = !phoneQ.matches;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 2, far: 22 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025; key.shadow.radius = 5;
 const rim = new THREE.DirectionalLight(0xffffff, 0.45); rim.position.set(-6, 3, -5); scene.add(rim);
 
 const stage = new THREE.Group();   // everything that moves together
@@ -59,8 +65,8 @@ function slabGeometry() {
   const g = new THREE.ExtrudeGeometry(s, { depth: H, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 4, curveSegments: 10 });
   g.rotateX(-Math.PI / 2); g.translate(0, -H / 2, 0);
   // Map the top face as a plane so the printed label sits straight.
-  const p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, 1 - (p.getZ(i) + D / 2) / D);
+  const p = g.attributes.position, uv = g.attributes.uv, caps = g.groups.find(gr => gr.materialIndex === 0);
+  for (let i = caps.start; i < caps.start + caps.count; i++) uv.setXY(i, (p.getX(i) + W / 2) / W, 1 - (p.getZ(i) + D / 2) / D);
   return g;
 }
 const slabGeo = slabGeometry();
@@ -115,13 +121,49 @@ function edgeTexture(L) {
     x.textAlign = 'right'; x.fillText(line, w - 24, h / 2 + 2);
   });
 }
+/* Surface relief shared by every course: a fine, tileable stone noise */
+const reliefTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d'), img = x.createImageData(512, 512);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const grid = Array.from({ length: 64 * 64 }, rnd), at = (i, j) => grid[((j & 63) * 64) + (i & 63)];
+  for (let y = 0; y < 512; y++) for (let xx = 0; xx < 512; xx++) {
+    let v = 0, amp = 0.6, f = 32;
+    for (let o = 0; o < 2; o++) {            // value-noise octaves, wrapping at the edges so it tiles
+      const u = xx / 512 * f, w = y / 512 * f, i = Math.floor(u), j = Math.floor(w), fu = u - i, fw = w - j;
+      const sx = fu * fu * (3 - 2 * fu), sy = fw * fw * (3 - 2 * fw), m = 64 / f;
+      const a = at(i * m, j * m), b = at((i + 1) * m, j * m), cc = at(i * m, (j + 1) * m), d = at((i + 1) * m, (j + 1) * m);
+      v += amp * (a + (b - a) * sx + (cc - a) * sy + (a - b - cc + d) * sx * sy); amp *= 0.5; f *= 2;
+    }
+    v = 0.5 + (v - 0.45) * 0.6 + (rnd() - 0.5) * 0.22;   // fine grain around mid-grey
+    const k = (y * 512 + xx) * 4, g8 = Math.max(0, Math.min(255, v * 255));
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = g8; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.6, 1.6); t.anisotropy = 4;
+  return t;
+})();
+const sideRelief = reliefTex.clone(); sideRelief.repeat.set(0.9, 0.9); sideRelief.needsUpdate = true;
+
+function stoneMaterial(L, map, onSide) {
+  const lime = L.stone === 'lime';
+  const relief = onSide ? sideRelief : reliefTex;
+  return lime
+    ? new THREE.MeshPhysicalMaterial({ color: map ? 0xffffff : new THREE.Color(L.base).multiplyScalar(0.9), map: map || null,
+        roughness: 0.95, bumpMap: relief, bumpScale: onSide ? 0.12 : 0.3,
+        sheen: 0.35, sheenRoughness: 0.9, sheenColor: new THREE.Color(0xfff4e2) })
+    : new THREE.MeshPhysicalMaterial({ color: map ? 0xffffff : new THREE.Color(L.base), map: map || null,
+        roughness: 0.55, bumpMap: relief, bumpScale: 0.12, metalness: 0.05,
+        clearcoat: 0.6, clearcoatRoughness: 0.2 });
+}
 const slabs = LAYERS.map((L, i) => {
   const lime = L.stone === 'lime';
-  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(lime ? 0.86 : 0.95), roughness: lime ? 0.92 : 0.36, metalness: lime ? 0 : 0.12 });
-  const top = new THREE.MeshStandardMaterial({ map: topTexture(L), roughness: lime ? 0.92 : 0.36, metalness: lime ? 0 : 0.12 });
+  const side = stoneMaterial(L, null, true);
+  const top = stoneMaterial(L, topTexture(L), false);
   const m = new THREE.Mesh(slabGeo, [top, side]);
   m.rotation.order = 'YXZ';
-  const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: topTexture(L, true), roughness: 0.32, metalness: 0.85, transparent: true, opacity: 0, depthWrite: false }));
+  m.castShadow = m.receiveShadow = true;
+  const plate = new THREE.Mesh(plateGeo, new THREE.MeshPhysicalMaterial({ map: topTexture(L, true), metalness: 1, roughness: 0.3, anisotropy: 0.7, anisotropyRotation: Math.PI / 4, clearcoat: 0.35, clearcoatRoughness: 0.25, transparent: true, opacity: 0, depthWrite: false }));
   plate.rotation.x = -Math.PI / 2; plate.position.y = H / 2 + 0.052; plate.visible = false;
   m.add(plate);
   // The name on all four edges, so it reads even when the layers are stacked tight
@@ -145,6 +187,8 @@ const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasic
 shadow.rotation.x = -Math.PI / 2; stage.add(shadow);
 const contact = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.75 }));
 contact.rotation.x = -Math.PI / 2; stage.add(contact);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ color: 0x22201d, opacity: 0.16 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stage.add(floor);
 
 /* The connection rail: appears when the layers start talking to each other */
 const railMat = new THREE.MeshBasicMaterial({ color: C.copper, transparent: true, opacity: 0 });
@@ -274,7 +318,7 @@ const POSES = {
   structure:  P({ g: 0.62, ry: -0.85, rail: 1, focus: [2, 0.55, 0, 0.2, 0], acc: [0, 0, 1, 0] }),
   interface:  P({ g: 0.5, ry: -0.6, rail: 0.4, focus: [0, 0, 0.55, 0.65, 0.55], acc: [1, 0, 0, 0] }),
   request:    P({ g: 0.55, ry: -0.75, rail: 1, light: 1, loop: 1 }),
-  release:    P({ g: 0.015, ry: -0.5, y: -0.95, s: 0.86, focus: [3, 0, 0, 0.18, 0], acc: [0, 0, 0, 1], ship: 1 }),
+  release:    P({ g: 0.16, ry: -0.62, y: 0.3, s: 0.92, focus: [3, 0.93, 0.28, 1.3, 0.1], acc: [0, 0, 0, 1] }),   // the Release course slides out toward the reader
   work:       P({ g: 0.05, ry: -0.5, y: -1.75, s: 0.72, screen: 1, shot: 'blank' }),
   'p-savy':   P({ g: 0.05, ry: -0.42, y: -1.75, s: 0.72, screen: 1, shot: 'savy' }),
   'p-focus':  P({ g: 0.05, ry: -0.58, y: -1.75, s: 0.72, screen: 1, shot: 'focus' }),
@@ -428,6 +472,7 @@ function apply(now) {
   shadow.position.y = Math.min(bottom, layerY(3, 0.07) - H / 2 - 0.05);
   shadow.material.opacity = 0.6 - clamp(g) * 0.3;
   contact.position.y = shadow.position.y + 0.004;
+  floor.position.y = shadow.position.y - 0.002;
   contact.material.opacity = 0.8 * (1 - clamp(g * 1.6));
 
   // Rail along the front-right corner
