@@ -71,7 +71,8 @@ main{position:relative;z-index:1}
 .identity{margin:0;color:var(--basalt)}.identity span{color:var(--ink-soft)}
 h1,h2,h3{font-family:var(--display);font-weight:400;color:inherit;text-wrap:balance;font-optical-sizing:auto}
 .hero h1{font-size:var(--fs-display);line-height:.98;letter-spacing:-.025em;margin:var(--s5) 0 var(--s6)}
-.hero h1 em{font-style:italic;color:var(--copper)}
+.motto{font:400 clamp(26px,2.6vw,38px)/1.15 var(--display);letter-spacing:-.01em;margin:0 0 var(--s5);color:var(--basalt)}
+.motto em{font-style:italic;color:var(--copper)}
 h2{font-size:var(--fs-h2);line-height:1.06;letter-spacing:-.02em;margin:0 0 var(--s5)}
 h3{font-size:var(--fs-h3);line-height:1.15;font-weight:500;letter-spacing:-.01em;margin:0 0 var(--s2)}
 .lead{font-size:var(--fs-lead);line-height:1.5;color:var(--ink-soft);max-width:30ch;margin:0}
@@ -176,7 +177,11 @@ dialog p,dialog li{font-size:16px;line-height:1.65}
   .courses{margin:0 var(--s4)}
   .hero .copy{background:linear-gradient(#ECE4D300,var(--limestone) 18%);padding-top:var(--s6)}
   .work-intro .copy{background:var(--limestone-2);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5)}
-  .hero h1{font-size:clamp(46px,13vw,68px);margin:var(--s3) 0 var(--s4)}
+  .hero h1{font-size:clamp(46px,13vw,68px);margin:var(--s3) 0 var(--s3)}
+  .motto{font-size:24px;margin-bottom:var(--s3)}
+  .hero{padding-top:calc(42svh + var(--nav))}
+  .hero .lead{font-size:var(--fs-body)}
+  .hero-actions .btn{min-height:48px}
   .hero-actions{margin-top:var(--s5)}
   .card,.contact .copy{padding:var(--s5)}
   h2{font-size:clamp(30px,8.4vw,40px)}

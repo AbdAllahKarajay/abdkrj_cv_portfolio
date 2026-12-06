@@ -1,6 +1,7 @@
 /* The system stack: four layers (App, API, Data, Release) that assemble, come apart and close again as you read.
    Contract: one renderer, transform-only poses, 30 fps and DPR 1 on phones, paused when hidden, no intro or loops for reduced motion. */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const root = document.documentElement;
 const canvas = document.getElementById('stack');
@@ -27,9 +28,12 @@ let dprCap = phoneQ.matches ? 1 : Math.min(devicePixelRatio || 1, 1.75);
 renderer.setPixelRatio(dprCap);
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb9ab92, 1.35));
-const key = new THREE.DirectionalLight(0xfff0dc, 2.0); key.position.set(4, 8, 6); scene.add(key);
+const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100);   // a longer lens: product-shot perspective
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+scene.add(new THREE.HemisphereLight(0xfff8ec, 0xb9ab92, 0.7));
+const key = new THREE.DirectionalLight(0xfff0dc, 1.7); key.position.set(4, 8, 6); scene.add(key);
 const rim = new THREE.DirectionalLight(0xffffff, 0.45); rim.position.set(-6, 3, -5); scene.add(rim);
 
 const stage = new THREE.Group();   // everything that moves together
@@ -52,7 +56,7 @@ function slabGeometry() {
   s.lineTo(x + W, y + D - r); s.quadraticCurveTo(x + W, y + D, x + W - r, y + D);
   s.lineTo(x + r, y + D); s.quadraticCurveTo(x, y + D, x, y + D - r);
   s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-  const g = new THREE.ExtrudeGeometry(s, { depth: H, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 2, curveSegments: 6 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: H, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 4, curveSegments: 10 });
   g.rotateX(-Math.PI / 2); g.translate(0, -H / 2, 0);
   // Map the top face as a plane so the printed label sits straight.
   const p = g.attributes.position, uv = g.attributes.uv;
@@ -79,18 +83,22 @@ const LAYERS = [
 ];
 
 function topTexture(L, lit) {
-  if (lit) L = Object.assign({}, L, { base: C.copper, ink: '#f5f0e6' });
+  const base = lit ? C.copper : L.base, ink = lit ? '#f5f0e6' : L.ink;
   return canvasTex(1024, 1024, (x, w, h) => {
-    x.fillStyle = hex(L.base); x.fillRect(0, 0, w, h);
-    // a quiet blueprint grid
-    x.strokeStyle = L.ink; x.globalAlpha = 0.07; x.lineWidth = 2;
-    for (let i = 64; i < w; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); }
-    x.globalAlpha = 0.25; x.strokeRect(70, 70, w - 140, h - 140);
-    x.globalAlpha = 1; x.fillStyle = L.ink;
-    x.font = '700 76px JetBrains Mono, ui-monospace, Menlo, monospace'; x.fillText(L.tag, 100, h - 190);
-    x.globalAlpha = 0.75; x.font = '400 40px JetBrains Mono, ui-monospace, Menlo, monospace';
-    let line = L.line; while (x.measureText(line).width > w - 200 && line.length > 4) line = line.slice(0, -2);
-    x.fillText(line, 100, h - 120);
+    x.fillStyle = hex(base); x.fillRect(0, 0, w, h);
+    // stone grain: fine speckles, a few lighter flecks
+    let seed = 7 + L.tag.length * 13;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 9000; k++) {
+      const v = rnd() < 0.5 ? 0 : 255;
+      x.fillStyle = `rgba(${v},${v},${v},${0.025 + rnd() * 0.035})`;
+      x.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2.2, 1 + rnd() * 2.2);
+    }
+    x.fillStyle = ink; x.globalAlpha = 0.55;
+    x.font = '500 34px JetBrains Mono, ui-monospace, Menlo, monospace';
+    if ('letterSpacing' in x) x.letterSpacing = '6px';
+    x.fillText(L.tag.replace('  ', '  ·  '), 96, h - 96);
+    x.globalAlpha = 1;
   });
 }
 
@@ -99,30 +107,31 @@ function edgeTexture(L) {
   return canvasTex(1250, 100, (x, w, h) => {
     x.clearRect(0, 0, w, h);
     x.fillStyle = L.ink; x.textBaseline = 'middle';
-    x.font = '500 54px JetBrains Mono, ui-monospace, Menlo, monospace';
-    x.fillText(L.tag.replace('  ', ' · '), 24, h / 2 + 2);
-    x.globalAlpha = 0.7; x.font = '400 40px JetBrains Mono, ui-monospace, Menlo, monospace';
+    x.font = '500 44px JetBrains Mono, ui-monospace, Menlo, monospace';
+    if ('letterSpacing' in x) x.letterSpacing = '5px';
+    x.globalAlpha = 0.92; x.fillText(L.tag.replace('  ', ' · '), 24, h / 2 + 2);
+    x.globalAlpha = 0.55; x.font = '400 34px JetBrains Mono, ui-monospace, Menlo, monospace'; if ('letterSpacing' in x) x.letterSpacing = '2px';
     let line = L.line; while (x.measureText(line).width > w - 520 && line.length > 4) line = line.slice(0, -2);
     x.textAlign = 'right'; x.fillText(line, w - 24, h / 2 + 2);
   });
 }
 const slabs = LAYERS.map((L, i) => {
   const lime = L.stone === 'lime';
-  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(lime ? 0.82 : 0.9), roughness: lime ? 0.85 : 0.6, metalness: lime ? 0 : 0.05 });
-  const top = new THREE.MeshStandardMaterial({ map: topTexture(L), roughness: lime ? 0.85 : 0.6, metalness: lime ? 0 : 0.05 });
+  const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(L.base).multiplyScalar(lime ? 0.86 : 0.95), roughness: lime ? 0.92 : 0.36, metalness: lime ? 0 : 0.12 });
+  const top = new THREE.MeshStandardMaterial({ map: topTexture(L), roughness: lime ? 0.92 : 0.36, metalness: lime ? 0 : 0.12 });
   const m = new THREE.Mesh(slabGeo, [top, side]);
   m.rotation.order = 'YXZ';
-  const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: topTexture(L, true), roughness: 0.55, metalness: 0.25, transparent: true, opacity: 0, depthWrite: false }));
-  plate.rotation.x = -Math.PI / 2; plate.position.y = H / 2 + 0.038; plate.visible = false;
+  const plate = new THREE.Mesh(plateGeo, new THREE.MeshStandardMaterial({ map: topTexture(L, true), roughness: 0.32, metalness: 0.85, transparent: true, opacity: 0, depthWrite: false }));
+  plate.rotation.x = -Math.PI / 2; plate.position.y = H / 2 + 0.052; plate.visible = false;
   m.add(plate);
   // The name on all four edges, so it reads even when the layers are stacked tight
-  const edge = new THREE.MeshStandardMaterial({ map: edgeTexture(L), transparent: true, roughness: lime ? 0.85 : 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-  const ED = W / 2 + 0.037;
+  const edge = new THREE.MeshStandardMaterial({ map: edgeTexture(L), transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2 });
+  const ED = W / 2 + 0.052, edges = [];
   [[0, 0, ED], [Math.PI / 2, ED, 0], [Math.PI, 0, -ED], [-Math.PI / 2, -ED, 0]].forEach(([ry, x, z]) => {
     const e = new THREE.Mesh(edgeGeo, edge);   // a plane faces +z; turn it to face out of each edge
-    e.position.set(x, 0, z); e.rotation.y = ry; m.add(e);
+    e.position.set(x, 0, z); e.rotation.y = ry; e.userData.face = ry; e.visible = false; m.add(e); edges.push(e);
   });
-  m.userData = { i, side, top, plate, edge, baseSide: side.color.clone(), acc: 0 };
+  m.userData = { i, side, top, plate, edge, edges, baseSide: side.color.clone(), acc: 0 };
   stage.add(m);
   return m;
 });
@@ -134,6 +143,8 @@ const shadowTex = canvasTex(256, 256, (x, w) => {
 });
 const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2; stage.add(shadow);
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.75 }));
+contact.rotation.x = -Math.PI / 2; stage.add(contact);
 
 /* The connection rail: appears when the layers start talking to each other */
 const railMat = new THREE.MeshBasicMaterial({ color: C.copper, transparent: true, opacity: 0 });
@@ -155,9 +166,30 @@ stage.add(packet);
 
 /* The screen: rises out of the App layer to show each project */
 const screen = new THREE.Group();
-const phoneBody = new THREE.Mesh(new THREE.BoxGeometry(1.36, 2.74, 0.1), new THREE.MeshStandardMaterial({ color: 0x22201d, roughness: 0.4, metalness: 0.35 }));
-const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 2.62), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
-glass.position.z = 0.052;
+function rr(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+function bodyGeo(w, h, r, d) {
+  const g = new THREE.ExtrudeGeometry(rr(w, h, r), { depth: d, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 10 });
+  g.translate(0, 0, -d / 2); return g;
+}
+function faceGeo(w, h, r) {
+  const g = new THREE.ShapeGeometry(rr(w, h, r), 10), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+  return g;
+}
+const DEV = {
+  phone: { body: bodyGeo(1.36, 2.74, 0.2, 0.08), face: faceGeo(1.24, 2.62, 0.15) },
+  wide: { body: bodyGeo(2.6, 1.62, 0.1, 0.06), face: faceGeo(2.5, 1.52, 0.06) },
+};
+const phoneBody = new THREE.Mesh(DEV.phone.body, new THREE.MeshStandardMaterial({ color: 0x1d1b19, roughness: 0.28, metalness: 0.65 }));
+const glass = new THREE.Mesh(DEV.phone.face, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+glass.position.z = 0.063;
 screen.add(phoneBody, glass);
 screen.rotation.order = 'YXZ';
 stage.add(screen);
@@ -207,12 +239,14 @@ function cardTex(kicker, big, sub) {
     x.fillStyle = '#5e584f'; x.font = '400 32px "JetBrains Mono", ui-monospace, monospace'; x.fillText(sub, 52, 316);
   });
 }
-const cardGeo = new THREE.BoxGeometry(1.6, 0.98, 0.06);
-const cardEdge = new THREE.MeshStandardMaterial({ color: C.sandstone, roughness: 0.8, metalness: 0 });
+const cardBody = bodyGeo(1.6, 0.98, 0.08, 0.035), cardFace = faceGeo(1.56, 0.94, 0.065);
+const cardEdge = new THREE.MeshStandardMaterial({ color: C.sandstone, roughness: 0.7, metalness: 0 });
 function makeCard(tex) {
-  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
-  const m = new THREE.Mesh(cardGeo, [cardEdge, cardEdge, cardEdge, cardEdge, face, cardEdge]);
-  m.visible = false; return m;
+  const g = new THREE.Group();
+  const face = new THREE.Mesh(cardFace, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  face.position.z = 0.04;
+  g.add(new THREE.Mesh(cardBody, cardEdge), face);
+  g.visible = false; return g;
 }
 const ship = new THREE.Group(); stage.add(ship);
 const buildCard = makeCard(cardTex('01 · BUILD', 'v1.0', 'tested · signed'));
@@ -306,7 +340,7 @@ addEventListener('pointermove', e => {
 
 let captionKey = 'hero';
 function setLabel() {
-  label.textContent = hovered >= 0 ? `${LAYERS[hovered].name}: ${LAYERS[hovered].note}` : CAPTIONS[captionKey];
+  label.textContent = hovered >= 0 ? `${LAYERS[hovered].name}: ${LAYERS[hovered].note}` : '';
 }
 
 /* Request demo hook: page.js calls Stack.request(step, flag) */
@@ -325,7 +359,7 @@ function resize() {
   camera.aspect = w / h;
   // Pull back on narrow stages so the exploded stack still fits.
   const narrow = camera.aspect < 1;
-  camera.position.set(0, narrow ? 5.2 : 4.4, narrow ? 15.5 : 12.6);
+  camera.position.set(0, narrow ? 6.6 : 5.5, narrow ? 19.6 : 15.9);
   camera.lookAt(0, narrow ? 0.35 : 0.2, 0);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
@@ -344,7 +378,7 @@ function introOffset(i, now) {
 
 /* ---------- Frame ---------- */
 const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
-const gold = new THREE.Color(C.copper);  // the accent (name kept for the lerps below)
+const gold = new THREE.Color(0x8f421f);  // copper as it reads on a shaded edge  // the accent (name kept for the lerps below)
 const prof = { apply: 0, render: 0 };
 let lastPoseKey = '', running = true, lastFrame = 0, frames = 0, slowSum = 0, slowN = 0;
 
@@ -376,6 +410,11 @@ function apply(now) {
     m.position.set(dx + sx, layerY(n, g) + dy + introOffset(n, now), dz + sz);
     m.rotation.x = tilt;
     m.rotation.y = stair * (n - 1.5) * 0.12;
+    // Only the edge that faces the reader carries the name
+    const turn = stage.rotation.y + m.rotation.y;
+    let best = null, bz = -2;
+    for (const e of m.userData.edges) { const z = Math.cos(turn + e.userData.face); if (z > bz) { bz = z; best = e; } }
+    for (const e of m.userData.edges) e.visible = e === best;
     const hover = hovered === n ? 1 : 0;
     m.userData.hl = lerp(m.userData.hl || 0, hover, 0.15);
     m.scale.setScalar(1 + m.userData.hl * 0.035);
@@ -387,7 +426,9 @@ function apply(now) {
 
   const bottom = layerY(3, g) - H / 2 - 0.25;
   shadow.position.y = Math.min(bottom, layerY(3, 0.07) - H / 2 - 0.05);
-  shadow.material.opacity = 0.85 - clamp(g) * 0.45;
+  shadow.material.opacity = 0.6 - clamp(g) * 0.3;
+  contact.position.y = shadow.position.y + 0.004;
+  contact.material.opacity = 0.8 * (1 - clamp(g * 1.6));
 
   // Rail along the front-right corner
   const ra = k('rail');
@@ -474,8 +515,8 @@ function apply(now) {
     const tex = shots[show] || shots.blank;
     if (glass.material.map !== tex) { glass.material.map = tex; glass.material.needsUpdate = true; }
     const sw = wide ? 2.6 : 1.36, sh = wide ? 1.6 : 2.74;
-    phoneBody.scale.set(sw / 1.36, sh / 2.74, 1);
-    glass.scale.set((sw - 0.12) / 1.24, (sh - 0.12) / 2.62, 1);
+    const dev = wide ? DEV.wide : DEV.phone;
+    if (phoneBody.geometry !== dev.body) { phoneBody.geometry = dev.body; glass.geometry = dev.face; }
     const yaw = flip ? (t < 0.5 ? t * Math.PI : (t - 1) * Math.PI) : 0;
     screen.rotation.set(-0.06, -stage.rotation.y * 0.85 + yaw, 0);
     screen.position.set(0, layerY(0, g) + 0.25 + (sh * 1.6) / 2 + 0.2 - (1 - sc) * 3.6, 0.2);

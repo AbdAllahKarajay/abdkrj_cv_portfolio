@@ -18,7 +18,7 @@
 d.classList.add(ok?'webgl':'no-webgl');
 if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d'))d.classList.add('no-webgl','late')},6000)}})();
 </script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module" src="stack3d.js"></script>
 <script defer src="page.js"></script>
 </head>
@@ -45,17 +45,17 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
       <path d="M28 70v8l72 28 72-28v-8"/><path d="M28 94v8l72 28 72-28v-8"/><path d="M28 118v8l72 28 72-28v-8"/></g></svg>
     <p id="loaderText">Loading the system</p><span class="bar"><i></i></span>
   </div>
-  <p class="stage-label" id="stageLabel">App · API · Data · Release</p>
+  <p class="stage-label" id="stageLabel" aria-live="polite"></p>
 </div>
 
 <main id="main">
   <section class="sec hero" id="top" data-st="hero">
     <div class="copy">
-      <p class="identity">ABD ALLAH KARAJAY <span>/ SOFTWARE ENGINEER</span></p>
-      <h1>From idea<br>to <em>reality.</em></h1>
+      <p class="identity">Software engineer <span>· Damascus</span></p>
+      <h1>Abd Allah<br>Karajay</h1>
+      <p class="motto">From idea to <em>reality.</em></p>
       <p class="lead">I build Flutter applications and backend systems, from the first requirements to release and maintenance.</p>
       <div class="hero-actions"><a class="btn" href="#work">See selected work</a><a class="btn ghost" href="#contact">Let’s talk</a></div>
-      <p class="hint desk-only">Scroll: the system comes apart one layer at a time.</p>
     </div>
   </section>
 
@@ -75,7 +75,6 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
       <p class="kicker">02 · Structure</p>
       <h2>Give each part a clear responsibility.</h2>
       <p>I map the data, access rules, and connections between the app and its backend before splitting the work into features.</p>
-      <p class="evidence">The stack is a generic system, not a client’s internal architecture.</p>
     </div>
   </section>
 
@@ -92,7 +91,7 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
     <div class="copy card">
       <p class="kicker">04 · One request</p>
       <h2>One action. Several responsibilities.</h2>
-      <p>An action travels through validation and storage, then returns a result. Run it and watch the light move through the stack.</p>
+      <p>An action travels through validation and storage, then returns a result.</p>
       <div class="demo">
         <p class="note">Runs only in this page. Nothing is sent to a server; records clear on reload.</p>
         <label for="idea">Example record</label>
@@ -119,7 +118,7 @@ if(ok){window.__stackTimer=setTimeout(function(){if(!d.classList.contains('has3d
     <div class="copy">
       <p class="kicker">Selected work</p>
       <h2>What the stack became.</h2>
-      <p>Applications and systems I’ve helped design, build, and deliver. Each one appears on the screen as you reach it.</p>
+      <p>Applications and systems I’ve helped design, build, and deliver.</p>
     </div>
   </section>
 
